@@ -31,13 +31,12 @@ Không chạy trong batchmode (CI). Mất mạng thì bỏ qua, không báo lỗ
 |---|---|
 | `Singleton<T>` | Singleton MonoBehaviour, tự huỷ bản sao, tự tạo từ prefab khi cần |
 | `SerializedSingleton<T>` | Bản dùng `SerializedMonoBehaviour` của Odin |
-| `[Singleton(name, isDontDestroy)]` | Khai báo tên prefab và có `DontDestroyOnLoad` hay không |
+| `[Singleton(name, isDontDestroy)]` | Khai báo tên prefab và có `DontDestroyOnLoad` hay không (nên dùng ô Inspector, xem dưới) |
 | `[Prefab(name, persistent)]` | Khai báo prefab cho kiểu không phải singleton |
 
 ## Dùng
 
 ```csharp
-[Singleton("AudioManager", true)]
 public class AudioManager : Singleton<AudioManager>
 {
     public override void Init() { }
@@ -48,6 +47,13 @@ public class AudioManager : Singleton<AudioManager>
 // Ở nơi khác
 AudioManager.Instance.PlaySfx(clip);
 ```
+
+Muốn object sống qua các lần load scene thì tick **Singleton Dont Destroy On Load** trên Inspector
+của component. Object đang là con của object khác sẽ được tách ra root trước, vì `DontDestroyOnLoad`
+chỉ có tác dụng với root.
+
+`[Singleton(name, true)]` vẫn chạy như cũ cho code đã viết sẵn: chỉ cần attribute **hoặc** ô Inspector
+bật là object được giữ lại.
 
 ## Odin
 

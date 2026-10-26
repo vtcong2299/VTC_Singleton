@@ -4,6 +4,13 @@ Tất cả thay đổi đáng chú ý của VTC Singleton được ghi ở đây
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [1.2.0] - 2026-10-26
+
+### Added
+- Ô **Singleton Dont Destroy On Load** trên Inspector của `Singleton<T>` và `SerializedSingleton<T>`,
+  thay cho việc khai báo `isDontDestroy` trong code. Object con được tách ra root trước khi giữ lại.
+  `[Singleton(name, true)]` vẫn chạy như cũ.
+
 ## [1.1.1] - 2026-10-26
 
 ### Fixed

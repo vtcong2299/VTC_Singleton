@@ -8,6 +8,11 @@ namespace Vtcong.Core
     public abstract class SerializedSingleton<T> : SerializedMonoBehaviour where T : SerializedMonoBehaviour
     {
         private static T _instance;
+
+        // ten co tien to: Unity bao loi neu class con cung serialize mot field trung ten.
+        [Tooltip("Giu object qua cac lan load scene. Object con se duoc tach ra root truoc.")]
+        [SerializeField] private bool singletonDontDestroyOnLoad;
+
         public void Awake()
         {
             var objects = FindObjectsOfType<T>();
@@ -22,8 +27,16 @@ namespace Vtcong.Core
             GetInstance();
             if (continueAwake)
             {
+                if (singletonDontDestroyOnLoad && _instance == this as T) MakePersistent();
                 Init();
             }
+        }
+
+        private void MakePersistent()
+        {
+            // DontDestroyOnLoad chi co tac dung voi root GameObject.
+            if (transform.parent != null) transform.SetParent(null, true);
+            DontDestroyOnLoad(gameObject);
         }
         
         public abstract void Init();
