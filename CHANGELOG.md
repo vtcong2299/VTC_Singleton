@@ -4,6 +4,19 @@ Tất cả thay đổi đáng chú ý của VTC Singleton được ghi ở đây
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [1.4.0] - 2026-12-02
+
+### Added
+- `Instance` chưa có bản nào chạy Awake thì tự tìm trong scene, rồi tạo từ prefab trong Resources
+  khai báo bằng `[Singleton(name)]`. Không có thì trả về null.
+- `HasInstance`: kiểm tra đã có bản chính mà không tìm hay tạo thêm.
+
+### Fixed
+- Scene có hai bản cùng loại thì có thể cả hai cùng bị huỷ. Giờ bản Awake trước được giữ, bản sau bị
+  huỷ kèm cảnh báo.
+- Không còn dùng `FindObjectsOfType` (lỗi thời trên Unity 6) trong `Awake`.
+- Không tạo object từ prefab khi đang thoát game hoặc ngoài Play mode.
+
 ## [1.3.1] - 2026-12-02
 
 ### Fixed

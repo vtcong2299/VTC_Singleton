@@ -1,4 +1,3 @@
-﻿using System;
 using UnityEngine;
 
 namespace Vtcong.Core
@@ -11,97 +10,24 @@ namespace Vtcong.Core
         [Tooltip("Giu object qua cac lan load scene. Object con se duoc tach ra root truoc.")]
         [SerializeField] private bool singletonDontDestroyOnLoad;
 
+        // class con khai báo Awake riêng phải gọi base.Awake(), nếu không singleton không được đăng ký
         public void Awake()
         {
-            var objects = FindObjectsOfType<T>();
-            bool continueAwake = true;
-
-            if (objects.Length > 1)
-            {
-                Destroy(this.gameObject);
-                continueAwake = false;
-            }
-
-            GetInstance();
-            if (continueAwake)
-            {
-                if (singletonDontDestroyOnLoad && _instance == this as T) MakePersistent();
-                Init();
-            }
-        }
-
-        private void MakePersistent()
-        {
-            // DontDestroyOnLoad chi co tac dung voi root GameObject.
-            if (transform.parent != null) transform.SetParent(null, true);
-            DontDestroyOnLoad(gameObject);
+            if (SingletonRuntime.Claim(ref _instance, this as T, singletonDontDestroyOnLoad)) Init();
         }
 
         public abstract void Init();
 
+        // chưa có bản nào chạy Awake thì tìm trong scene, rồi tới prefab khai báo bằng [Singleton(name)]; không có thì trả null
         public static T Instance
         {
-            get { return _instance; }
-
-            private set { _instance = value; }
+            get
+            {
+                if (_instance == null) _instance = SingletonRuntime.Resolve<T>();
+                return _instance;
+            }
         }
 
-        private static void GetInstance()
-        {
-            if (_instance != null)
-            {
-                return;
-            }
-
-            var type = typeof(T);
-            var attribute = Attribute.GetCustomAttribute(type, typeof(SingletonAttribute)) as SingletonAttribute;
-
-            var objects = FindObjectsOfType<T>();
-
-            if (objects.Length > 0)
-            {
-                _instance = objects[0];
-                if (objects.Length > 1)
-                {
-                    Debug.LogWarning("There is more than one instance of Singleton of type \"" + type +
-                                     "\". Keeping the first. Destroying the others.");
-                    for (var i = 1; i < objects.Length; i++) DestroyImmediate(objects[i].gameObject);
-                }
-
-                if (attribute != null && attribute.IsDontDestroy)
-                {
-                    DontDestroyOnLoad(_instance.gameObject);
-                }
-
-                return;
-            }
-
-            if (attribute == null)
-            {
-                Debug.LogError(type + "class does not have SingletonAttribute ! Please add SingletonAttribute for " +
-                               type);
-                Instance = null;
-                return;
-            }
-
-            if (string.IsNullOrEmpty(attribute.Name))
-            {
-                Debug.LogError("Cannot find prefab of " + type);
-                Instance = null;
-                return;
-            }
-
-            GameObject prefab = Resources.Load(attribute.Name) as GameObject;
-            if (prefab == null)
-            {
-                Debug.LogError("Cannot find prefab of " + type + "! Put prefab of" + type + " into Resources folder");
-                Instance = null;
-                return;
-            }
-
-            GameObject gameObject = Instantiate(prefab);
-            _instance = gameObject.GetComponent<T>();
-            gameObject.name = type.ToString();
-        }
+        public static bool HasInstance => _instance != null;
     }
 }

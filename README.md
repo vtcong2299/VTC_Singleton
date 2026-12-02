@@ -29,7 +29,7 @@ Không chạy trong batchmode (CI). Mất mạng thì bỏ qua, không báo lỗ
 
 | Kiểu | Việc |
 |---|---|
-| `Singleton<T>` | Singleton MonoBehaviour, tự huỷ bản sao, tự tạo từ prefab khi cần |
+| `Singleton<T>` | Singleton MonoBehaviour, tự huỷ bản thừa, tự tìm trong scene hoặc tạo từ prefab khi gọi `Instance` |
 | `SerializedSingleton<T>` | Bản dùng `SerializedMonoBehaviour` của Odin |
 | `[Singleton(name, isDontDestroy)]` | Khai báo tên prefab và có `DontDestroyOnLoad` hay không (nên dùng ô Inspector, xem dưới) |
 | `[Prefab(name, persistent)]` | Khai báo prefab cho kiểu không phải singleton |
@@ -47,6 +47,16 @@ public class AudioManager : Singleton<AudioManager>
 // Ở nơi khác
 AudioManager.Instance.PlaySfx(clip);
 ```
+
+`Instance` khi chưa có bản nào chạy `Awake`: tìm trong scene, rồi tạo từ prefab
+`Resources/<name>` khai báo bằng `[Singleton(name)]`. Không có cả hai thì trả về null. Mỗi lần gọi
+mà vẫn chưa có bản nào sẽ quét scene, nên đừng gọi liên tục trong `Update` khi biết chắc không có;
+dùng `HasInstance` để kiểm tra mà không tìm hay tạo thêm.
+
+Scene có hai bản cùng loại: bản `Awake` trước được giữ, bản sau bị huỷ cả GameObject kèm cảnh báo.
+
+Class con khai báo `Awake` riêng phải gọi `base.Awake()`, nếu không singleton không được đăng ký.
+Khởi tạo nên viết trong `Init()`.
 
 Muốn object sống qua các lần load scene thì tick **Singleton Dont Destroy On Load** trên Inspector
 của component. Object đang là con của object khác sẽ được tách ra root trước, vì `DontDestroyOnLoad`
