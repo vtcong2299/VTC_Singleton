@@ -4,6 +4,13 @@ Tất cả thay đổi đáng chú ý của VTC Singleton được ghi ở đây
 Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/),
 đánh số theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [1.4.1] - 2026-12-02
+
+### Fixed
+- Class có `[Singleton("tên")]` nhưng thiếu prefab trong `Resources`: mỗi lần gọi `Instance` khi chưa có
+  bản nào đều log lỗi và gọi lại `Resources.Load`, gây spam console và Error Pause. Giờ chỉ cảnh báo một
+  lần cho mỗi kiểu, các lần sau trả về null ngay.
+
 ## [1.4.0] - 2026-12-02
 
 ### Added

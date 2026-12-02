@@ -8,11 +8,14 @@ namespace Vtcong.Core
     internal static class SingletonRuntime
     {
         private static bool _quitting;
+        // kiểu đã báo thiếu prefab: chỉ cảnh báo một lần và không Resources.Load lại mỗi lần gọi Instance
+        private static readonly System.Collections.Generic.HashSet<Type> MissingPrefab = new System.Collections.Generic.HashSet<Type>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
             _quitting = false;
+            MissingPrefab.Clear();
             Application.quitting -= OnQuitting;
             Application.quitting += OnQuitting;
         }
@@ -46,18 +49,20 @@ namespace Vtcong.Core
 
             // tạo từ prefab chỉ khi đang play và chưa thoát game, tránh sinh object vào scene lúc edit hoặc lúc đóng game
             var attribute = GetAttribute<T>();
-            if (attribute == null || !Application.isPlaying || _quitting) return null;
+            if (attribute == null || !Application.isPlaying || _quitting || MissingPrefab.Contains(typeof(T))) return null;
 
             if (string.IsNullOrEmpty(attribute.Name))
             {
-                Debug.LogError($"[Singleton] [Singleton] của {typeof(T).Name} chưa khai báo tên prefab.");
+                MissingPrefab.Add(typeof(T));
+                Debug.LogWarning($"[Singleton] [Singleton] của {typeof(T).Name} chưa khai báo tên prefab.");
                 return null;
             }
 
             var prefab = Resources.Load<GameObject>(attribute.Name);
             if (prefab == null)
             {
-                Debug.LogError($"[Singleton] Không tìm thấy prefab \"{attribute.Name}\" của {typeof(T).Name} trong thư mục Resources.");
+                MissingPrefab.Add(typeof(T));
+                Debug.LogWarning($"[Singleton] Không tìm thấy prefab \"{attribute.Name}\" của {typeof(T).Name} trong thư mục Resources.");
                 return null;
             }
 
